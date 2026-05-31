@@ -2,62 +2,333 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Vittles">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fffdf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <title>Vittles</title>
   <style>
     :root {
       color-scheme: light dark;
-    }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: #fffdf8;
-      color: #1c1c1e;
-      text-align: center;
+      --bg: #fffdf8;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --muted: #8a8a8e;
+      --border: #ececec;
+      --accent: #e8743b;
+      --accent-soft: #fbe7dc;
+      --btn: #f2f2f0;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06);
     }
     @media (prefers-color-scheme: dark) {
-      body { background: #000; color: #f2f2f7; }
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #f2f2f7;
+        --muted: #8e8e93;
+        --border: #2c2c2e;
+        --accent: #ff7a45;
+        --accent-soft: #3a2418;
+        --btn: #2c2c2e;
+        --shadow: none;
+      }
     }
-    .logo {
-      font-size: 64px;
-      line-height: 1;
-      margin-bottom: 16px;
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      padding:
+        max(env(safe-area-inset-top), 16px)
+        max(env(safe-area-inset-right), 16px)
+        calc(env(safe-area-inset-bottom) + 120px)
+        max(env(safe-area-inset-left), 16px);
+      max-width: 600px;
+      margin: 0 auto;
     }
-    h1 {
-      font-size: 40px;
-      font-weight: 700;
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 4px 2px;
+    }
+    header h1 {
+      font-size: 30px;
+      font-weight: 800;
       letter-spacing: -0.02em;
       margin: 0;
     }
-    p {
-      font-size: 18px;
-      opacity: 0.6;
-      margin: 8px 0 0;
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 4px 18px;
     }
+    .total-pill {
+      margin-left: auto;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px 10px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+    li.has { border-color: var(--accent); }
+    .name {
+      font-size: 17px;
+      font-weight: 600;
+      flex: 1;
+      min-width: 0;
+    }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button {
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: var(--btn);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.05s ease;
+    }
+    .stepper button:active { transform: scale(0.88); }
+    .stepper button.plus { background: var(--accent); color: #fff; }
+    .stepper button:disabled { opacity: 0.35; cursor: default; }
+    .count {
+      min-width: 38px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .count.zero { color: var(--muted); font-weight: 500; }
+
+    .actionbar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 12px max(env(safe-area-inset-right), 16px)
+               calc(env(safe-area-inset-bottom) + 12px)
+               max(env(safe-area-inset-left), 16px);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+    }
+    .actionbar-inner {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .actionbar button {
+      height: 52px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .copy-btn { background: var(--accent); color: #fff; flex: 3; }
+    .copy-btn:active { opacity: 0.85; }
+    .reset-btn { background: var(--btn); color: var(--muted); flex: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 90px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
-  <div class="logo">🍽️</div>
-  <h1>Vittles</h1>
-  <p>Hello, world</p>
+  <header>
+    <h1>🍽️ Vittles</h1>
+    <span class="total-pill" id="totalPill">0 meals</span>
+  </header>
+  <p class="sub">Freezer inventory tally</p>
+
+  <ul id="list"></ul>
+
+  <div class="actionbar">
+    <div class="actionbar-inner">
+      <button class="copy-btn" id="copyBtn">Copy tally</button>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const MEALS = [
+      "Lentil Stew",
+      "Chicken Chili",
+      "Chuck Roast",
+      "Pork",
+      "Mujadara",
+      "Butter Chicken",
+      "Moroccan Stew",
+      "Bolognese",
+      "Turkey Soup",
+      "Daal",
+    ];
+    const STORE_KEY = "vittles.tally.v1";
+
+    function load() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) {}
+      const counts = {};
+      MEALS.forEach(m => { counts[m] = Number.isInteger(saved[m]) && saved[m] > 0 ? saved[m] : 0; });
+      return counts;
+    }
+    function save() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(counts)); } catch (e) {}
+    }
+
+    let counts = load();
+    const listEl = document.getElementById("list");
+    const totalPill = document.getElementById("totalPill");
+    const toastEl = document.getElementById("toast");
+
+    function render() {
+      listEl.innerHTML = "";
+      let total = 0;
+      MEALS.forEach(meal => {
+        const n = counts[meal];
+        total += n;
+        const li = document.createElement("li");
+        if (n > 0) li.classList.add("has");
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = meal;
+
+        const stepper = document.createElement("div");
+        stepper.className = "stepper";
+
+        const minus = document.createElement("button");
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "Remove one " + meal);
+        minus.disabled = n === 0;
+        minus.onclick = () => change(meal, -1);
+
+        const count = document.createElement("span");
+        count.className = "count" + (n === 0 ? " zero" : "");
+        count.textContent = n;
+
+        const plus = document.createElement("button");
+        plus.className = "plus";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Add one " + meal);
+        plus.onclick = () => change(meal, 1);
+
+        stepper.append(minus, count, plus);
+        li.append(name, stepper);
+        listEl.append(li);
+      });
+      totalPill.textContent = total + (total === 1 ? " meal" : " meals");
+    }
+
+    function change(meal, delta) {
+      counts[meal] = Math.max(0, counts[meal] + delta);
+      save();
+      render();
+      if (navigator.vibrate) navigator.vibrate(8);
+    }
+
+    function tallyText() {
+      const date = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+      const lines = ["Vittles — Freezer Inventory (" + date + ")", ""];
+      let total = 0;
+      const inStock = MEALS.filter(m => counts[m] > 0);
+      if (inStock.length === 0) {
+        lines.push("(empty)");
+      } else {
+        inStock.forEach(m => { lines.push(m + ": " + counts[m]); total += counts[m]; });
+        lines.push("", "Total: " + total + (total === 1 ? " meal" : " meals"));
+      }
+      return lines.join("\n");
+    }
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    async function copyTally() {
+      const text = tallyText();
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("Copied to clipboard");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand("copy");
+          toast("Copied to clipboard");
+        } catch (e2) {
+          toast("Couldn't copy");
+        }
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.getElementById("copyBtn").onclick = copyTally;
+    document.getElementById("resetBtn").onclick = () => {
+      const total = MEALS.reduce((s, m) => s + counts[m], 0);
+      if (total === 0 || confirm("Reset all counts to zero?")) {
+        MEALS.forEach(m => counts[m] = 0);
+        save();
+        render();
+        toast("Tally reset");
+      }
+    };
+
+    render();
+  </script>
 </body>
 </html>
