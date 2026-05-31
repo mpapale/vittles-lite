@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vittles">
+  <meta name="theme-color" content="#ffffff">
+  <title>Vittles</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background: #fffdf8;
+      color: #1c1c1e;
+      text-align: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #000; color: #f2f2f7; }
+    }
+    .logo {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    p {
+      font-size: 18px;
+      opacity: 0.6;
+      margin: 8px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">🍽️</div>
+  <h1>Vittles</h1>
+  <p>Hello, world</p>
+</body>
+</html>
